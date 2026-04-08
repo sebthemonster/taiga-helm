@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "taiga.name" (dict "context" . "component" "front") }}
+  labels:
+    {{- include "taiga.labels" (dict "context" . "component" "front") | nindent 4 }}
+spec:
+  replicas: {{ .Values.front.replicas }}
+  selector:
+    matchLabels:
+      {{- include "taiga.selectorLabels" (dict "context" . "component" "front") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "taiga.selectorLabels" (dict "context" . "component" "front") | nindent 8 }}
+    spec:
+      containers:
+      - name: taiga-front
+        image: {{ .Values.front.image.repository }}:{{ .Values.front.image.tag }}
+        imagePullPolicy: {{ .Values.front.image.pullPolicy }}
+        ports:
+        - containerPort: 80
+          name: http
+        env:
+        - name: TAIGA_URL
+          valueFrom:
+            configMapKeyRef:
+              name: {{ include "taiga.fullname" . }}-config
+              key: TAIGA_URL
+        - name: TAIGA_WEBSOCKETS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: {{ include "taiga.fullname" . }}-config
+              key: TAIGA_WEBSOCKETS_URL
+        - name: TAIGA_SUBPATH
+          valueFrom:
+            configMapKeyRef:
+              name: {{ include "taiga.fullname" . }}-config
+              key: TAIGA_SUBPATH
+        - name: PUBLIC_REGISTER_ENABLED
+          valueFrom:
+            configMapKeyRef:
+              name: {{ include "taiga.fullname" . }}-config
+              key: PUBLIC_REGISTER_ENABLED
+        resources:
+          {{- toYaml .Values.front.resources | nindent 10 }}
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 30
+          periodSeconds: 30

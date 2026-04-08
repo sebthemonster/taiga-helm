@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "taiga.name" (dict "context" . "component" "rabbitmq") }}
+  labels:
+    {{- include "taiga.labels" (dict "context" . "component" "rabbitmq") | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+  - port: 5672
+    targetPort: 5672
+    protocol: TCP
+    name: amqp
+  selector:
+    {{- include "taiga.selectorLabels" (dict "context" . "component" "rabbitmq") | nindent 4 }}

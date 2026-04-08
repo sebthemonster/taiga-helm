@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "taiga.fullname" . }}-config
+  labels:
+    {{- include "taiga.labels" (dict "context" . "component" "config") | nindent 4 }}
+data:
+  TAIGA_URL: {{ .Values.taiga.url | quote }}
+  TAIGA_WEBSOCKETS_URL: {{ .Values.taiga.websocketsUrl | quote }}
+  TAIGA_SUBPATH: ""
+  PUBLIC_REGISTER_ENABLED: {{ .Values.taiga.auth.publicRegisterEnabled | quote }}
+  ENABLE_TELEMETRY: {{ .Values.taiga.telemetry | quote }}
+  POSTGRES_HOST: {{ include "taiga.name" (dict "context" . "component" "postgresql") }}
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: {{ .Values.postgresql.database | quote }}
+  POSTGRES_USER: {{ .Values.postgresql.user | quote }}
+  RABBITMQ_URL: amqp://{{ .Values.rabbitmq.user }}:{{ .Values.rabbitmq.password }}@{{ include "taiga.name" (dict "context" . "component" "rabbitmq") }}:5672{{ .Values.rabbitmq.vhost }}
+  {{- if .Values.taiga.auth.oidc.enabled }}
+  ENABLE_OIDC: "True"
+  OIDC_OP_ISSUER: {{ .Values.taiga.auth.oidc.issuer | quote }}
+  OIDC_OP_CLIENT_ID: {{ .Values.taiga.auth.oidc.clientId | quote }}
+  OIDC_OP_SCOPES: {{ .Values.taiga.auth.oidc.scopes | quote }}
+  OIDC_OP_AUTHORIZATION_ENDPOINT: {{ .Values.taiga.auth.oidc.endpoints.authorization | quote }}
+  OIDC_OP_TOKEN_ENDPOINT: {{ .Values.taiga.auth.oidc.endpoints.token | quote }}
+  OIDC_OP_USERINFO_ENDPOINT: {{ .Values.taiga.auth.oidc.endpoints.userinfo | quote }}
+  OIDC_OP_JWKS_ENDPOINT: {{ .Values.taiga.auth.oidc.endpoints.jwks | quote }}
+  OIDC_OP_USER_ID_CLAIM: {{ .Values.taiga.auth.oidc.claims.authData | quote }}
+  OIDC_OP_EMAIL_CLAIM: {{ .Values.taiga.auth.oidc.claims.email | quote }}
+  OIDC_OP_FULL_NAME_CLAIM: {{ .Values.taiga.auth.oidc.claims.fullName | quote }}
+  OIDC_OP_USERNAME_CLAIM: {{ .Values.taiga.auth.oidc.claims.userName | quote }}
+  OIDC_OP_NAME: {{ .Values.taiga.auth.oidc.name | quote }}
+  OIDC_OP_LOGO: {{ .Values.taiga.auth.oidc.logo | quote }}
+  OIDC_OP_AUTH_KEY: {{ .Values.taiga.auth.oidc.authKey | quote }}
+  OIDC_OP_SLUGGIFY_USERNAME: {{ .Values.taiga.auth.oidc.sluggifyUserName | quote }}
+  {{- end }}
+  {{- if .Values.taiga.email.enabled }}
+  EMAIL_BACKEND: "django.core.mail.backends.smtp.EmailBackend"
+  EMAIL_HOST: {{ .Values.taiga.email.host | quote }}
+  EMAIL_PORT: {{ .Values.taiga.email.port | quote }}
+  EMAIL_USE_TLS: {{ .Values.taiga.email.useTls | quote }}
+  EMAIL_HOST_USER: {{ .Values.taiga.email.user | quote }}
+  DEFAULT_FROM_EMAIL: {{ .Values.taiga.email.defaultFrom | quote }}
+  {{- end }}

@@ -1,0 +1,175 @@
+# Taiga configuration
+# NOTE: Specific and mandatory values are set to empty strings.
+# You MUST override them in your custom values.yaml file.
+taiga:
+  url: "" # "https://taiga.example.com"
+  websocketsUrl: "" # "wss://taiga.example.com/events"
+  secretKey: ""  # Required: set your own secret key for cryptographic signing
+  publicRegister: true
+  telemetry: false
+  admin:
+    username: "admin"
+    password: ""  # Required: set admin password
+    email: "admin@example.com"
+  email:
+    enabled: false
+    host: "smtp.example.com"
+    port: 587
+    useTls: true
+    user: "noreply@example.com"
+    password: ""  # Required: set email password
+    defaultFrom: "noreply@example.com"
+  auth:
+    publicRegisterEnabled: true
+    defaultLoginEnabled: true
+    useForwardedHost: true
+    oidc:
+      enabled: false
+      issuer: ""
+      clientId: ""
+      clientSecret: ""  # Required if oidc.enabled: set OIDC client secret
+      scopes: "openid profile email"
+      endpoints:
+        authorization: ""
+        token: ""
+        userinfo: ""
+        jwks: ""
+      claims:
+        authData: "sub"
+        email: "email"
+        fullName: "name"
+        userName: "preferred_username"
+      name: "OIDC"
+      logo: "logo.gif"
+      authKey: "oidc"
+      sluggifyUserName: false
+
+# Back component
+back:
+  image:
+    repository: taigaio/taiga-back
+    tag: 6.9.0
+    pullPolicy: IfNotPresent
+  replicas: 2
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 1
+      memory: 1Gi
+  media:
+    storageClass: ""
+    size: 10Gi
+
+# Front component
+front:
+  image:
+    repository: taigaio/taiga-front
+    tag: 6.9.0
+    pullPolicy: IfNotPresent
+  replicas: 2
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# Events component
+events:
+  image:
+    repository: taigaio/taiga-events
+    tag: 6.9.0
+    pullPolicy: IfNotPresent
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# Async component
+async:
+  image:
+    repository: taigaio/taiga-back
+    tag: 6.9.0
+    pullPolicy: IfNotPresent
+  replicas: 1
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 1
+      memory: 1Gi
+
+# Protected component
+protected:
+  image:
+    repository: taigaio/taiga-protected
+    tag: 6.9.0
+    pullPolicy: IfNotPresent
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# PostgreSQL component
+postgresql:
+  image:
+    repository: postgres
+    tag: 15-alpine
+    pullPolicy: IfNotPresent
+  user: "taiga"
+  password: ""  # Required: set PostgreSQL password
+  database: "taiga"
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 1
+      memory: 1Gi
+  persistence:
+    storageClass: ""
+    size: 20Gi
+
+# RabbitMQ component
+rabbitmq:
+  image:
+    repository: rabbitmq
+    tag: 3.12-alpine
+    pullPolicy: IfNotPresent
+  user: "taiga"
+  password: ""  # Required: set RabbitMQ password
+  vhost: "/"
+  erlangCookie: ""  # Required: set Erlang cookie for RabbitMQ
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  persistence:
+    storageClass: ""
+    size: 5Gi
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  host: "taiga.example.com"
+  tls:
+    enabled: true
+    secretName: taiga-tls

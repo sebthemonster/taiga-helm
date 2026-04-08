@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "taiga.name" (dict "context" . "component" "protected") }}
+  labels:
+    {{- include "taiga.labels" (dict "context" . "component" "protected") | nindent 4 }}
+spec:
+  replicas: {{ .Values.protected.replicas }}
+  selector:
+    matchLabels:
+      {{- include "taiga.selectorLabels" (dict "context" . "component" "protected") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "taiga.selectorLabels" (dict "context" . "component" "protected") | nindent 8 }}
+    spec:
+      containers:
+      - name: taiga-protected
+        image: {{ .Values.protected.image.repository }}:{{ .Values.protected.image.tag }}
+        imagePullPolicy: {{ .Values.protected.image.pullPolicy }}
+        ports:
+        - containerPort: 8003
+          name: http
+        env:
+        - name: TAIGA_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "taiga.fullname" . }}-secret
+              key: TAIGA_SECRET_KEY
+        - name: MAX_AGE
+          value: "360"
+        resources:
+          {{- toYaml .Values.protected.resources | nindent 10 }}
+        volumeMounts:
+        - name: media
+          mountPath: /taiga/media
+          readOnly: true
+        readinessProbe:
+          tcpSocket:
+            port: 8003
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket:
+            port: 8003
+          initialDelaySeconds: 30
+          periodSeconds: 30
+      volumes:
+      - name: media
+        persistentVolumeClaim:
+          claimName: {{ include "taiga.name" (dict "context" . "component" "back-media") }}

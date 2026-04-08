@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "taiga.name" (dict "context" . "component" "back-media") }}
+  labels:
+    {{- include "taiga.labels" (dict "context" . "component" "back-media") | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteMany
+  {{- if .Values.back.media.storageClass }}
+  storageClassName: {{ .Values.back.media.storageClass }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.back.media.size }}

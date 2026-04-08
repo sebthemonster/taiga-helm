@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "taiga.name" (dict "context" . "component" "events") }}
+  labels:
+    {{- include "taiga.labels" (dict "context" . "component" "events") | nindent 4 }}
+spec:
+  replicas: {{ .Values.events.replicas }}
+  selector:
+    matchLabels:
+      {{- include "taiga.selectorLabels" (dict "context" . "component" "events") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "taiga.selectorLabels" (dict "context" . "component" "events") | nindent 8 }}
+    spec:
+      containers:
+      - name: taiga-events
+        image: {{ .Values.events.image.repository }}:{{ .Values.events.image.tag }}
+        imagePullPolicy: {{ .Values.events.image.pullPolicy }}
+        ports:
+        - containerPort: 8888
+          name: websocket
+        env:
+        - name: RABBITMQ_URL
+          valueFrom:
+            configMapKeyRef:
+              name: {{ include "taiga.fullname" . }}-config
+              key: RABBITMQ_URL
+        - name: TAIGA_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: {{ include "taiga.fullname" . }}-secret
+              key: TAIGA_SECRET_KEY
+        resources:
+          {{- toYaml .Values.events.resources | nindent 10 }}
+        readinessProbe:
+          tcpSocket:
+            port: 8888
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        livenessProbe:
+          tcpSocket:
+            port: 8888
+          initialDelaySeconds: 30
+          periodSeconds: 30

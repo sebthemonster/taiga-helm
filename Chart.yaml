@@ -1,0 +1,7 @@
+apiVersion: v2
+name: taiga
+description: A Helm chart for deploying Taiga on Kubernetes
+icon: https://www.taiga.io/media/images/favicon.width-44.png
+type: application
+version: 1.0.0
+appVersion: "6.9.0"

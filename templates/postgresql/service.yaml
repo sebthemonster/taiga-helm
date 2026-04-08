@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "taiga.name" (dict "context" . "component" "postgresql") }}
+  labels:
+    {{- include "taiga.labels" (dict "context" . "component" "postgresql") | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+  - port: 5432
+    targetPort: 5432
+    protocol: TCP
+    name: postgresql
+  selector:
+    {{- include "taiga.selectorLabels" (dict "context" . "component" "postgresql") | nindent 4 }}

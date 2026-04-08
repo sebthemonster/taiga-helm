@@ -1,0 +1,70 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "taiga.fullname" . }}-ingress
+  labels:
+    {{- include "taiga.labels" (dict "context" . "component" "ingress") | nindent 4 }}
+  annotations:
+    {{- with .Values.ingress.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    nginx.ingress.kubernetes.io/server-snippet: |
+      location /events {
+        proxy_pass http://{{ include "taiga.name" (dict "context" . "component" "events") }}:8888;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_connect_timeout 7d;
+        proxy_send_timeout 7d;
+        proxy_read_timeout 7d;
+      }
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+  - host: {{ .Values.ingress.host }}
+    http:
+      paths:
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: {{ include "taiga.name" (dict "context" . "component" "back") }}
+            port:
+              number: 8000
+      - path: /admin
+        pathType: Prefix
+        backend:
+          service:
+            name: {{ include "taiga.name" (dict "context" . "component" "back") }}
+            port:
+              number: 8000
+      - path: /static
+        pathType: Prefix
+        backend:
+          service:
+            name: {{ include "taiga.name" (dict "context" . "component" "back") }}
+            port:
+              number: 8000
+      - path: /media
+        pathType: Prefix
+        backend:
+          service:
+            name: {{ include "taiga.name" (dict "context" . "component" "protected") }}
+            port:
+              number: 8003
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: {{ include "taiga.name" (dict "context" . "component" "front") }}
+            port:
+              number: 80
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+  - hosts:
+    - {{ .Values.ingress.host }}
+    secretName: {{ .Values.ingress.tls.secretName }}
+  {{- end }}
+{{- end }}
